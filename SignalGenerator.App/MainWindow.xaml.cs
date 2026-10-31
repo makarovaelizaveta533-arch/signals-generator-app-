@@ -128,14 +128,34 @@ namespace SignalGenerator.App
         private void Button_Sum(object sender, RoutedEventArgs e)
         {
             // Tools.Summ складывает ВСЕ сигналы из signalList поточечно
-            addSignal(Tools.Summ(signalList));
+            // addSignal(Tools.Summ(signalList));
+            {
+                try
+                {
+                    addSignal(SignalOperations.Sum(signalList));
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
         }
 
         // Метод кнопки "Склейка"
         private void Button_Skley(object sender, RoutedEventArgs e)
         {
             // Tools.Skley ставит сигналы друг за другом (как вагоны)
-            addSignal(Tools.Skley(signalList));
+            // addSignal(Tools.Skley(signalList));
+            {
+                try
+                {
+                    addSignal(SignalOperations.Concat(signalList));
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
         }
 
         // Метод кнопки "Сброс"
