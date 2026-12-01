@@ -43,7 +43,7 @@ namespace SignalGenerator.App
         {
             signalList.Add(signal); // Add = добавить элемент в КОНЕЦ списка
             // ScatterLine = нарисовать линию по точкам. X=время, Y=значения
-            WpfPlot1.Plot.Add.ScatterLine(signal.TimeTick, signal.Value);
+            WpfPlot1.Plot.Add.ScatterLine(signal.TimeTick, signal.Data);
             WpfPlot1.Plot.Axes.AutoScale(); // AutoScale = подогнать оси под данные
             WpfPlot1.Refresh();             // Refresh = перерисовать картинку на экране
         }
@@ -128,14 +128,34 @@ namespace SignalGenerator.App
         private void Button_Sum(object sender, RoutedEventArgs e)
         {
             // Tools.Summ складывает ВСЕ сигналы из signalList поточечно
-            addSignal(Tools.Summ(signalList));
+            // addSignal(Tools.Summ(signalList));
+            {
+                try
+                {
+                    addSignal(SignalOperations.Sum(signalList));
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
         }
 
         // Метод кнопки "Склейка"
         private void Button_Skley(object sender, RoutedEventArgs e)
         {
             // Tools.Skley ставит сигналы друг за другом (как вагоны)
-            addSignal(Tools.Skley(signalList));
+            // addSignal(Tools.Skley(signalList));
+            {
+                try
+                {
+                    addSignal(SignalOperations.Concat(signalList));
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
         }
 
         // Метод кнопки "Сброс"
@@ -161,7 +181,7 @@ namespace SignalGenerator.App
             // ShowDialog показывает окно. == true значит пользователь нажал «Открыть»
             if (myDialog.ShowDialog() == true)
                 // FileName = путь к выбранному файлу. SignalReader читает csv → сигнал
-                addSignal(SingleChannelSignalReader.SignalReader(myDialog.FileName));
+                addSignal(SingleChannelSignalReader.Read(myDialog.FileName));
         }
 
         // Метод кнопки "Сохранить" (сохранить СИГНАЛ в файл)
@@ -179,7 +199,7 @@ namespace SignalGenerator.App
             // Если нажали «Сохранить»
             if (saveFileDialog.ShowDialog() == true)
                 // Берём ПОСЛЕДНИЙ сигнал (Count-1) и пишем его в файл
-                SingleChannelSignalWriter.SignalWriter(signalList[signalList.Count - 1], saveFileDialog.FileName);
+                SingleChannelSignalWriter.Write(signalList[signalList.Count - 1], saveFileDialog.FileName);
         }
 
         // Метод кнопки "Фильтр офлайн"
@@ -189,7 +209,7 @@ namespace SignalGenerator.App
             if (signalList.Count == 0) return;
 
             // Freq = частота последнего сигнала в списке
-            float freq = signalList[signalList.Count - 1].Freq;
+            float freq = signalList[signalList.Count - 1].Frequency;
 
             // Читаем размер окна из текстового поля (в СЕКУНДАХ) → число float
             // float.Parse = текст → число. CultureInfo.InvariantCulture = точка как 0.5
@@ -204,10 +224,10 @@ namespace SignalGenerator.App
             if (windowSize % 2 == 0) windowSize++;
 
             // Value = массив чисел сигнала. OfflineFilter.Filter = сгладить весь массив
-            float[] filtered = OfflineFilter.Filter(signalList[signalList.Count - 1].Value, windowSize);
+            float[] filtered = OfflineFilter.Filter(signalList[signalList.Count - 1].Data, windowSize);
 
             // new SingleChannelSignal = новый сигнал из частоты + отфильтрованных чисел
-            addSignal(new SingleChannelSignal(freq, filtered));
+            addSignal(new SingleChannelSignal(filtered, freq));
         }
 
         // Метод кнопки "Фильтр онлайн"
@@ -217,7 +237,7 @@ namespace SignalGenerator.App
             if (signalList.Count == 0) return;
 
             // Частота последнего сигнала
-            float freq = signalList[signalList.Count - 1].Freq;
+            float freq = signalList[signalList.Count - 1].Frequency;
 
             // Текст окна (секунды) → число float
             float windowSec = float.Parse(window_textBox.Text, CultureInfo.InvariantCulture);
@@ -229,7 +249,7 @@ namespace SignalGenerator.App
             if (windowSize % 2 == 0) windowSize++;
 
             // data = массив значений последнего сигнала
-            float[] data = signalList[signalList.Count - 1].Value;
+            float[] data = signalList[signalList.Count - 1].Data;
 
             // new OnlineFilter = создать онлайн-фильтр с буфером на windowSize точек
             OnlineFilter onlineFilter = new OnlineFilter(windowSize);
@@ -258,7 +278,7 @@ namespace SignalGenerator.App
             }
 
             // ToArray = список → обычный массив. Потом новый сигнал и на график
-            addSignal(new SingleChannelSignal(freq, result.ToArray()));
+            addSignal(new SingleChannelSignal(result.ToArray(), freq));
         }
 
         // Метод кнопки "Зашкалы"
@@ -268,7 +288,7 @@ namespace SignalGenerator.App
             if (signalList.Count == 0) return;
 
             // Частота последнего сигнала (чтобы индекс точки перевести в секунды)
-            float freq = signalList[signalList.Count - 1].Freq;
+            float freq = signalList[signalList.Count - 1].Frequency;
 
             // Текст минимума → число float
             float min = float.Parse(min_textBox.Text, CultureInfo.InvariantCulture);
@@ -304,7 +324,7 @@ namespace SignalGenerator.App
             };
 
             // Запустить анализ массива значений последнего сигнала
-            analyzer.Analyze(signalList[signalList.Count - 1].Value);
+            analyzer.Analyze(signalList[signalList.Count - 1].Data);
 
             WpfPlot1.Plot.Axes.AutoScale(); // подогнать оси
             WpfPlot1.Refresh();             // обновить график
@@ -371,7 +391,7 @@ namespace SignalGenerator.App
                 outOfRangeMarkers.Clear();
 
                 // Частота нужна, чтобы индекс → секунды
-                float freq = signalList[signalList.Count - 1].Freq;
+                float freq = signalList[signalList.Count - 1].Frequency;
 
                 // StreamReader = читатель текстового файла. using сам закроет файл
                 using (StreamReader reader = new StreamReader(myDialog.FileName))
