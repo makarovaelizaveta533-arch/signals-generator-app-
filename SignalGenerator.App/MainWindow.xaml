@@ -28,72 +28,53 @@
             <!-- StackPanel = ставит детей в ОДНУ ЛИНИЮ. Orientation="Horizontal" = в ряд слева направо -->
             <!-- DockPanel.Dock="Top" = этот StackPanel прижат к ВЕРХУ DockPanel -->
             <!-- Height="40" = высота полоски 40 пикселей -->
+            <!-- Общие параметры: частота квантования и длительность сигнала -->
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Height="40">
-                <!-- Label = просто надпись "Длина (с):". VerticalAlignment=Center = по центру по вертикали -->
-                <!-- Margin="10,0,0,0" = отступ 10 слева, 0 сверху, 0 справа, 0 снизу -->
-                <Label Content="Длина (с):" VerticalAlignment="Center" Margin="10,0,0,0"/>
-                <!-- TextBox = поле ввода. x:Name="len_textBox" = в C# читаем как len_textBox.Text -->
-                <!-- Text="20" = что написано в поле по умолчанию при старте -->
-                <TextBox x:Name="len_textBox" Text="20" Width="40" Height="20"
-                         VerticalAlignment="Center" Margin="5,0,0,0"/>
-                <!-- Label = просто надпись "Частота (Гц):" -->
                 <Label Content="Частота (Гц):" VerticalAlignment="Center" Margin="10,0,0,0"/>
-                <!-- TextBox частоты. В C#: freq_textBox.Text -->
-                <TextBox x:Name="freq_textBox" Text="200" Width="45" Height="20"
+                <TextBox x:Name="samplingRate_textBox" Text="200" Width="45" Height="20"
+                         VerticalAlignment="Center" Margin="5,0,0,0"/>
+                <Label Content="Длительность (с):" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                <TextBox x:Name="duration_textBox" Text="20" Width="45" Height="20"
                          VerticalAlignment="Center" Margin="5,0,0,0"/>
             </StackPanel>
 
-            <!-- Ещё один StackPanel = ещё один ГОРИЗОНТАЛЬНЫЙ ряд элементов -->
-            <!-- DockPanel.Dock="Top" = снова прижат кверху (под предыдущим рядом) -->
+            <!-- Выбор типа сигнала и запуск генерации -->
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Height="40">
-                <!-- Button = кнопка. Content="Sin" = текст на кнопке -->
-                <!-- Click="Button_Click_Sin" = при нажатии вызвать метод Button_Click_Sin в .xaml.cs -->
-                <Button Content="Sin" Width="50" Margin="10,0,0,0"
-                        VerticalAlignment="Center" Click="Button_Click_Sin"/>
-                <!-- Label = подпись "Период (с):" -->
-                <Label Content="Период (с):" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                <!-- TextBox периода синуса. Имя period_textBox -->
+                <ComboBox x:Name="SignalTypeComboBox" Width="110" Margin="10,0,0,0"
+                          VerticalAlignment="Center"
+                          SelectionChanged="SignalTypeComboBox_SelectionChanged"/>
+                <Button Content="Сгенерировать" Width="110" Margin="8,0,0,0"
+                        VerticalAlignment="Center" Click="Button_Generate"/>
+            </StackPanel>
+
+            <!-- Панель параметров синусоиды: видна только при выбранном Sine -->
+            <StackPanel x:Name="SinePanel" DockPanel.Dock="Top" Orientation="Horizontal" Height="40">
+                <Label Content="Период (с):" VerticalAlignment="Center" Margin="10,0,0,0"/>
                 <TextBox x:Name="period_textBox" Text="1" Width="35" Height="20"
                          VerticalAlignment="Center" Margin="4,0,0,0"/>
-                <!-- Label = подпись "Фаза (с):" -->
                 <Label Content="Фаза (с):" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                <!-- TextBox фазы. Имя phase_textBox -->
                 <TextBox x:Name="phase_textBox" Text="0" Width="35" Height="20"
                          VerticalAlignment="Center" Margin="4,0,0,0"/>
-                <!-- Label = подпись "Масштаб:" -->
-                <Label Content="Масштаб:" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                <!-- TextBox масштаба (высоты) синуса. Имя scale_textBox -->
+                <Label Content="Амплитуда:" VerticalAlignment="Center" Margin="8,0,0,0"/>
                 <TextBox x:Name="scale_textBox" Text="1" Width="35" Height="20"
                          VerticalAlignment="Center" Margin="4,0,0,0"/>
             </StackPanel>
 
-            <!-- StackPanel = горизонтальный ряд для кнопки "Прямая" и полей k, b -->
-            <!-- DockPanel.Dock="Top" = прижать кверху -->
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Height="40">
-                <!-- Button "Прямая". Click → метод Button_Click_Line в .xaml.cs -->
-                <Button Content="Прямая" Width="50" Margin="10,0,0,0"
-                        VerticalAlignment="Center" Click="Button_Click_Line"/>
-                <!-- Label = подпись "k:" (наклон прямой) -->
-                <Label Content="k:" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                <!-- TextBox для k. Имя k_textBox -->
+            <!-- Панель параметров прямой: видна только при выбранном Line -->
+            <StackPanel x:Name="LinePanel" DockPanel.Dock="Top" Orientation="Horizontal" Height="40"
+                        Visibility="Collapsed">
+                <Label Content="k:" VerticalAlignment="Center" Margin="10,0,0,0"/>
                 <TextBox x:Name="k_textBox" Text="1" Width="35" Height="20"
                          VerticalAlignment="Center" Margin="4,0,0,0"/>
-                <!-- Label = подпись "b:" (сдвиг прямой вверх/вниз) -->
                 <Label Content="b:" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                <!-- TextBox для b. Имя b_textBox -->
                 <TextBox x:Name="b_textBox" Text="2" Width="35" Height="20"
                          VerticalAlignment="Center" Margin="4,0,0,0"/>
             </StackPanel>
 
-            <!-- StackPanel = горизонтальный ряд для шума -->
-            <!-- DockPanel.Dock="Top" = прижать кверху -->
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Height="40">
-                <!-- Button "Шум". Click → Button_Click_Noise -->
-                <Button Content="Шум" Width="50" Margin="10,0,0,0"
-                        VerticalAlignment="Center" Click="Button_Click_Noise"/>
-                <!-- Label = подпись "Амплитуда:" (сила шума) -->
-                <Label Content="Амплитуда:" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                <!-- TextBox амплитуды шума. Имя amplitude_textBox -->
+            <!-- Панель параметров шума: видна только при выбранном Noise -->
+            <StackPanel x:Name="NoisePanel" DockPanel.Dock="Top" Orientation="Horizontal" Height="40"
+                        Visibility="Collapsed">
+                <Label Content="Размах:" VerticalAlignment="Center" Margin="10,0,0,0"/>
                 <TextBox x:Name="amplitude_textBox" Text="0.1" Width="40" Height="20"
                          VerticalAlignment="Center" Margin="4,0,0,0"/>
             </StackPanel>
